@@ -44,35 +44,31 @@ interface FormTemplate {
 }
 
 // Fetch all event pages from the wiki
-const url = `https://wiki.creatorsgarten.org/api/contentsgarten/search?${new URLSearchParams(
+const url = `https://wiki.creatorsgarten.org/api/wiki/pages?${new URLSearchParams(
   {
-    input: JSON.stringify({
+    q: JSON.stringify({
       prefix: "Events/",
     }),
   }
 )}`;
 
 const response = await ofetch<{
-  result: {
-    data: {
-      results: {
-        pageRef: string;
-        frontMatter: {
-          event: {
-            unlisted?: boolean;
-            date: string;
-            name: string;
-          };
-        };
-      }[];
+  results: {
+    pageRef: string;
+    frontMatter: {
+      event: {
+        unlisted?: boolean;
+        date: string;
+        name: string;
+      };
     };
-  };
+  }[];
 }>(url);
 
 console.log(response);
 
 // Sort events by date (newest first)
-const events = response.result.data.results
+const events = response.results
   .filter((event) => !event.frontMatter.event.unlisted)
   .sort(
     (a, b) =>
